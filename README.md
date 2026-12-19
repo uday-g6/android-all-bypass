@@ -47,52 +47,6 @@ The script is designed to provide a readable console report and a structured JSO
 
 Coverage is intentionally limited. Results are clues for investigation, not a definitive root verdict.
 
-## 🧭 How it works
-
-```text
-┌────────────────────────────┐
-│     Authorized Android     │
-│       test application     │
-└─────────────┬──────────────┘
-              │
-              ▼
-┌────────────────────────────┐
-│       Frida runtime        │
-│  android_root_audit.js     │
-└─────────────┬──────────────┘
-              │
-              ▼
-┌────────────────────────────┐
-│   Read-only Java checks    │
-│  Build · Properties · PM   │
-│  Filesystem · Runtime      │
-└─────────────┬──────────────┘
-              │
-              ▼
-┌────────────────────────────┐
-│      Result processing     │
-│ FOUND · NOT_FOUND · UNKNOWN│
-└─────────────┬──────────────┘
-              │
-        ┌─────┴─────┐
-        ▼           ▼
-┌────────────┐ ┌────────────┐
-│   Console  │ │ JSON /     │
-│   report   │ │ Frida send │
-└────────────┘ └────────────┘
-```
-
-## 📁 Project structure
-
-```text
-android-root-audit/
-├── docs/
-│   └── METHODOLOGY.md
-├── scripts/
-│   └── android_root_audit.js
-└── README.md
-```
-
 ## ⚙️ Getting started
 
 ### Prerequisites
