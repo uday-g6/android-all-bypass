@@ -1,96 +1,241 @@
+<div align="center">
+
 # Android Root & Runtime Audit
 
-**Version:** 1.1.0  
-**Framework:** Frida  
-**Language:** JavaScript  
-**Purpose:** Read-only Android security assessment for devices and applications you own or are authorized to test.
+### A lightweight, read-only Android runtime assessment toolkit powered by Frida.
 
-## What this project does
+<p>
+  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Runtime-Frida-4B8BBE?style=for-the-badge" alt="Frida">
+  <img src="https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Version-1.1.0-64748b?style=for-the-badge" alt="Version 1.1.0">
+</p>
 
-The script collects runtime indicators that may be relevant when assessing Android root status and device configuration. It prints a readable console report, emits a JSON summary, and sends the report to the Frida host using `send()`.
+<p>
+  <strong>Observe device configuration. Correlate runtime indicators. Document findings.</strong>
+</p>
 
-It checks:
+[Overview](#-overview) ·
+[Features](#-assessment-coverage) ·
+[Installation](#-getting-started) ·
+[Usage](#-usage) ·
+[Methodology](docs/METHODOLOGY.md) ·
+[Security & Ethics](#-security--ethical-use)
 
-- Android build fingerprint, tags, type, manufacturer, model, device and brand
-- Selected Android system properties related to debug and verified-boot state
-- Visibility of common root-manager package names
-- Common root-related file paths
-- Java runtime information
-- A small set of known Frida-related thread names
+</div>
 
-## What this project does not do
+---
 
-- It does not root a device.
-- It does not bypass or hide root.
-- It does not disable an application's security checks.
-- It does not defeat Play Integrity, hardware-backed attestation, SELinux, or bootloader protections.
-- It does not prove that a device is rooted or clean.
+## 🔎 Overview
 
-## Project layout
+**Android Root & Runtime Audit** is a Frida-based JavaScript utility for collecting selected Android build, system, package-visibility, filesystem, and runtime indicators during an authorized security assessment.
+
+The script is designed to provide a readable console report and a structured JSON summary that can be captured by a Frida host client. It is intended for security researchers, mobile application testers, and Android developers who need a lightweight starting point for device-state investigation.
+
+> **Read-only by design:** this project observes selected indicators. It does not modify device state, root a device, conceal instrumentation, or bypass application protections.
+
+## ✨ Assessment coverage
+
+| Area | What is inspected |
+|---|---|
+| Build metadata | Fingerprint, build tags, build type, manufacturer, model, device and brand |
+| System properties | Selected debug, secure-build, verified-boot and bootloader-state properties |
+| Root-manager visibility | Visibility checks for a small set of known root-management package identifiers |
+| Filesystem indicators | Selected commonly referenced root-related paths |
+| Java runtime | Basic runtime information |
+| Instrumentation clues | A limited set of Frida-related thread-name indicators |
+
+Coverage is intentionally limited. Results are clues for investigation, not a definitive root verdict.
+
+## 🧭 How it works
+
+```text
+┌────────────────────────────┐
+│     Authorized Android     │
+│       test application     │
+└─────────────┬──────────────┘
+              │
+              ▼
+┌────────────────────────────┐
+│       Frida runtime        │
+│  android_root_audit.js     │
+└─────────────┬──────────────┘
+              │
+              ▼
+┌────────────────────────────┐
+│   Read-only Java checks    │
+│  Build · Properties · PM   │
+│  Filesystem · Runtime      │
+└─────────────┬──────────────┘
+              │
+              ▼
+┌────────────────────────────┐
+│      Result processing     │
+│ FOUND · NOT_FOUND · UNKNOWN│
+└─────────────┬──────────────┘
+              │
+        ┌─────┴─────┐
+        ▼           ▼
+┌────────────┐ ┌────────────┐
+│   Console  │ │ JSON /     │
+│   report   │ │ Frida send │
+└────────────┘ └────────────┘
+```
+
+## 📁 Project structure
 
 ```text
 android-root-audit/
-├── scripts/
-│   └── android_root_audit.js
 ├── docs/
 │   └── METHODOLOGY.md
+├── scripts/
+│   └── android_root_audit.js
 └── README.md
 ```
 
-## Requirements
+## ⚙️ Getting started
 
-- A test Android device or emulator
-- Frida installed on the workstation
-- A compatible Frida server or Gadget setup
-- Authorization to instrument the target application
+### Prerequisites
 
-## Run
+- Android device or emulator used for authorized testing
+- Frida installed on your workstation
+- A compatible Frida server or Frida Gadget setup on the test environment
+- Permission to instrument the target application
 
-Save the script at `scripts/android_root_audit.js`, then run:
+Install Frida tooling on your workstation if it is not already installed:
+
+```bash
+python -m pip install frida-tools
+```
+
+Check the installation:
+
+```bash
+frida --version
+```
+
+### Clone the repository
+
+```bash
+git clone https://github.com/uday-g6/android-root-audit.git
+cd android-root-audit
+```
+
+## 🚀 Usage
+
+Connect your authorized Android test device and confirm that Frida can see it:
+
+```bash
+frida-ls-devices
+```
+
+Spawn your own test application with the audit script:
 
 ```bash
 frida -U -f com.example.testapp -l scripts/android_root_audit.js
 ```
 
-Replace `com.example.testapp` with the package name of your own test app or an application you are authorized to assess.
+Replace `com.example.testapp` with the package name of an application you own or are explicitly authorized to assess.
 
-## Result meanings
+For an already-running, authorized test process, use:
 
-| Status | Meaning |
+```bash
+frida -U -n ExampleApp -l scripts/android_root_audit.js
+```
+
+## 📊 Understanding the results
+
+Each check reports one of three states:
+
+| Status | Interpretation |
 |---|---|
-| `FOUND` | The specific indicator was observed. |
-| `NOT_FOUND` | The check ran, but that indicator was not observed. |
-| `UNKNOWN` | The check could not determine the result. |
+| `FOUND` | The specific indicator was observed. Investigate and validate it. |
+| `NOT_FOUND` | The check ran, but the indicator was not observed. |
+| `UNKNOWN` | The check could not reliably determine a result. |
 
-**Important:** `NOT_FOUND` does not mean the device is definitely unrooted. Android package-visibility restrictions, SELinux, filesystem permissions, vendor changes, and root-hiding mechanisms can affect results. A package lookup failure is therefore reported as `UNKNOWN`, not as a clean result.
+**Important:** `NOT_FOUND` does not prove that a device is unrooted. Android package-visibility rules, SELinux, filesystem permissions, vendor customizations, and implementation differences can affect observations. In particular, package lookup failures may be reported as `UNKNOWN` because Android 11+ limits which installed packages an application can query.
 
-## JSON output
+### JSON reporting
 
-The script prints a JSON summary and sends a Frida message with:
+The script prints a JSON summary and sends a Frida message using `send()`:
 
 ```javascript
 {
   type: "android-root-audit",
   report: {
-    // summary and individual results
+    // Audit metadata, summary counts, and individual results
   }
 }
 ```
 
-A host-side Frida client can receive this message with its message callback.
+A host-side Frida client can consume this event through its message callback.
 
-## Safe testing workflow
+## 🧪 Suggested testing workflow
 
 1. Use a dedicated test device or emulator.
-2. Record Android version, build number, device model and Frida version.
-3. Run the audit against an app you control or are authorized to test.
+2. Record the Android version, build number, device model, and Frida version.
+3. Run the audit only against an application within your authorization.
 4. Save the console output and JSON report with the test evidence.
-5. Validate important findings independently; do not treat a single indicator as conclusive.
+5. Correlate independent indicators before drawing conclusions.
+6. Document environmental limitations and any checks that returned `UNKNOWN`.
 
-## Limitations
+## ⚠️ Limitations
 
-This is a lightweight Java-layer audit, not a full forensic scanner. It does not inspect every native library, kernel interface, mount namespace, SELinux policy, hardware-backed attestation result, or vendor-specific root implementation. Frida thread names are only weak indicators and can be absent or changed.
+This is a **lightweight Java-layer audit**, not a complete forensic or root-detection solution.
 
-## Legal and ethical use
+- It does not inspect every native library, kernel interface, mount namespace, or SELinux policy.
+- It does not validate hardware-backed attestation or Play Integrity verdicts.
+- Root implementations and vendor builds may use different indicators.
+- Package visibility and access-control restrictions can limit observations.
+- Frida thread names are weak indicators; their absence does not establish that Frida is absent.
+- A single positive or negative check must not be treated as conclusive evidence.
 
-Only test devices and applications you own or have explicit permission to assess. Follow the applicable program scope and rules of engagement.
+For check-by-check notes and interpretation guidance, see [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+
+## 🔐 Security & ethical use
+
+This project is intended for **authorized security testing, defensive research, and education**.
+
+- Test only devices and applications you own or have explicit permission to assess.
+- Follow the target program's scope and rules of engagement.
+- Do not use this project to interfere with third-party services or user data.
+- This tool does not provide root concealment, anti-detection, security-control bypass, or Play Integrity bypass functionality.
+
+## 🗺️ Roadmap
+
+Potential future improvements:
+
+- [ ] Add sample sanitized console and JSON output
+- [ ] Add automated validation tests for report formatting
+- [ ] Expand device and Android-version compatibility documentation
+- [ ] Add a host-side report export example
+- [ ] Document reproducible test environments
+
+Roadmap items are proposals and are not claims of existing functionality.
+
+## 🤝 Contributing
+
+Issues, documentation improvements, and focused pull requests are welcome. Please include:
+
+- Android version and device/emulator details
+- Frida version
+- Steps to reproduce
+- Sanitized output or logs
+- Expected and observed behavior
+
+Do not include personal data, authentication tokens, or sensitive application information in public issues.
+
+## 📄 License
+
+No license has been specified yet. Unless and until a license is added to this repository, all rights are reserved and reuse, redistribution, and modification are not granted by default.
+
+---
+
+<div align="center">
+
+**Android Root & Runtime Audit**  
+Built for transparent, evidence-led Android security assessment.
+
+<sub>Version 1.1.0 · Frida · JavaScript</sub>
+
+</div>
