@@ -1,0 +1,10 @@
+import './root/root_assessment.js';
+import './emulator/emulator_assessment.js';
+import './ssl/ssl_assessment.js';
+import './instrumentation/instrumentation_assessment.js';
+import './debugger/debugger_assessment.js';
+import './integrity/integrity_assessment.js';
+import './platform/platform_assessment.js';
+import './application/application_assessment.js';
+import './authentication/authentication_assessment.js';
+import './reporting/console_report.js';

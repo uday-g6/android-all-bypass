@@ -1,37 +1,74 @@
-# Methodology and Check Reference
+# Assessment Methodology
 
-## 1. Build metadata
+## 1. Purpose
 
-The script reads public `android.os.Build` fields. `test-keys`, `userdebug`, or `eng` values can be useful clues, but custom builds may use different values and legitimate engineering builds may also contain them.
+Android Mobile Security Toolkit v2.0.0 performs modular runtime security assessments of authorized Android test applications.
 
-## 2. System properties
+It collects security indicators through Frida and displays results in the local terminal.
 
-The script reads selected properties:
+## 2. Assessment Areas
 
-| Property | Example signal | Caution |
-|---|---|---|
-| `ro.debuggable` | `1` | Build configuration clue |
-| `ro.secure` | `0` | Build configuration clue |
-| `ro.build.type` | `eng` or `userdebug` | Not proof of root |
-| `ro.build.tags` | `test-keys` | Not proof of root |
-| `ro.boot.verifiedbootstate` | `orange` | Boot verification state clue |
-| `ro.boot.flash.locked` | `0` | Bootloader state clue |
-| `ro.boot.vbmeta.device_state` | `unlocked` | Bootloader state clue |
+### Root indicators
+Checks selected filesystem paths and package indicators associated with rooted Android environments.
 
-Access and values vary by Android version and vendor.
+### Emulator indicators
+Reviews selected Android Build properties for common emulator characteristics.
 
-## 3. Package visibility
+### SSL/TLS indicators
+Checks for relevant Java SSL, TrustManager, HostnameVerifier, Conscrypt, and OkHttp classes.
 
-Android 11 and later restrict which installed packages an application can query. A failed package lookup can mean either that the package is absent or that it is not visible. The script marks these cases `UNKNOWN`.
+Class availability alone does not demonstrate whether certificate pinning is active.
 
-## 4. Filesystem checks
+### Instrumentation indicators
+Reviews loaded module names for selected instrumentation-related strings.
 
-The script checks a short list of commonly referenced paths. Access may be restricted, paths vary across devices, and root implementations can use different locations. A missing path is not proof that root is absent.
+An indicator is not proof of unauthorized instrumentation.
 
-## 5. Runtime and instrumentation
+### Debugger indicators
+Checks Android debugger state and the TracerPid value exposed through process status.
 
-Java runtime properties are informational. Thread inspection is skipped in the current implementation for runtime compatibility. This audit makes no conclusion about Frida presence from thread names.
+### Application integrity
+Collects application identity and version information. Trusted APK comparison and signature validation require a separate reference-validation process.
 
-## 6. Interpreting findings
+### Platform
+Collects selected Android version, SDK, build, and SELinux information.
 
-Correlate independent evidence. Do not classify a device as rooted or unrooted from one property, package lookup, or file path. Record the Android build and test conditions alongside your assessment notes, following your evidence-retention policy.
+### Application framework
+Checks selected framework classes. Exported components, permissions, intent filters, and provider exposure require manifest analysis.
+
+### Authentication
+Checks availability of selected biometric and Android Keystore APIs. API availability does not establish correct implementation or secure key usage.
+
+## 3. Execution
+
+The Python runner:
+
+1. Selects an Android emulator.
+2. Locates the requested running application process.
+3. Compiles the selected Frida JavaScript entry point.
+4. Attaches to the application process.
+5. Loads the assessment script.
+6. Displays Frida messages in the terminal.
+7. Unloads the script and detaches when stopped.
+
+## 4. Data Handling
+
+Assessment messages are sent to the local Frida host process and displayed in the terminal.
+
+The toolkit does not intentionally persist assessment findings to report files or upload them to external services.
+
+Users must avoid sharing logs or terminal output containing sensitive application or device information.
+
+## 5. Validation Boundaries
+
+Results are indicators, not definitive vulnerability findings.
+
+Runtime behavior depends on Android version, application implementation, process state, and Frida compatibility.
+
+Static APK analysis, manifest review, network testing, cryptographic validation, and backend authorization testing may be required to reach a security conclusion.
+
+## 6. Authorization
+
+Run assessments only against applications and devices that you own or are explicitly authorized to test.
+
+Do not use this toolkit to defeat protections in third-party applications without authorization.
