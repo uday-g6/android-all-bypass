@@ -30,8 +30,8 @@ The script checks a short list of commonly referenced paths. Access may be restr
 
 ## 5. Runtime and instrumentation
 
-Java runtime properties are informational. The listed thread names are only a small set of possible Frida indicators. Their absence does not prove that Frida is absent.
+Java runtime properties are informational. Thread inspection is skipped in the current implementation for runtime compatibility. This audit makes no conclusion about Frida presence from thread names.
 
 ## 6. Interpreting findings
 
-Correlate independent evidence. Do not classify a device as rooted or unrooted from one property, package lookup, or file path. Record the Android build and test conditions with each report.
+Correlate independent evidence. Do not classify a device as rooted or unrooted from one property, package lookup, or file path. Record the Android build and test conditions alongside your assessment notes, following your evidence-retention policy.

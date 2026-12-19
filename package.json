@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "frida-java-bridge": "7.1.0"
+  },
+  "name": "android-root-audit",
+  "version": "1.2.0"
+}
