@@ -5,7 +5,7 @@ runJava('authentication', () => {
         'android.hardware.biometrics.BiometricPrompt',
         'androidx.biometric.BiometricPrompt',
         'android.security.keystore.KeyGenParameterSpec',
-        'javax.crypto.KeyStore'
+        'java.security.KeyStore'
     ];
 
     for (const name of checks) {

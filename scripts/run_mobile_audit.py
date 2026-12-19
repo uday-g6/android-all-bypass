@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import subprocess
 from pathlib import Path
 
 import frida
@@ -76,7 +77,18 @@ try:
         sys.exit(1)
 
     device = matches[0]
-    process = device.get_process(args.package)
+    pid_result = subprocess.run(
+        ["adb", "-s", device.id, "shell", "pidof", args.package],
+        capture_output=True,
+        text=True,
+        check=False
+    )
+
+    if pid_result.returncode != 0 or not pid_result.stdout.strip():
+        print("Target app is not running. Open it in the emulator first.")
+        sys.exit(1)
+
+    process_pid = int(pid_result.stdout.split()[0])
 
     entrypoint = SCRIPTS / MODULES[args.module]
     compiler = frida.Compiler()
@@ -91,7 +103,8 @@ try:
     print(f"Module: {args.module}")
     print("Attaching to running app...")
 
-    session = device.attach(process.pid)
+    print(f"Process PID: {process_pid}")
+    session = device.attach(process_pid)
     script = session.create_script(bundle)
 
     def on_message(message, data):
