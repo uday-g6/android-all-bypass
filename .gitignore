@@ -1,0 +1,13 @@
+# Node dependencies
+node_modules/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local test artifacts - never commit
+reports/
+evidence/
+*.log
+.env
+.env.*

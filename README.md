@@ -1,195 +1,242 @@
-<div align="center">
+# Android Mobile Security Toolkit
 
-# Android Root & Runtime Audit
+**Version:** 2.0.0
+**Platform:** Android
+**Category:** Mobile Application Security Assessment
+**Technology:** Frida, Python and JavaScript
 
-### A lightweight, read-only Android runtime assessment toolkit powered by Frida.
+A modular Android mobile security assessment toolkit for authorized application testing and controlled security research.
 
-<p>
-  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
-  <img src="https://img.shields.io/badge/Runtime-Frida-4B8BBE?style=for-the-badge" alt="Frida">
-  <img src="https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Version-1.1.0-64748b?style=for-the-badge" alt="Version 1.1.0">
-</p>
+## Key Features
 
-<p>
-  <strong>Observe device configuration. Correlate runtime indicators. Document findings.</strong>
-</p>
+- Root indicator assessment
+- Android emulator assessment
+- SSL/TLS security indicators
+- Runtime instrumentation indicators
+- Debugger and tracing assessment
+- Application integrity information
+- Android platform and SELinux assessment
+- Application framework checks
+- Biometric and Android Keystore availability
+- Individual and complete security assessments
+- Terminal-based results
 
-[Overview](#-overview) ·
-[Features](#-assessment-coverage) ·
-[Installation](#-getting-started) ·
-[Usage](#-usage) ·
-[Methodology](docs/METHODOLOGY.md) ·
-[Security & Ethics](#-security--ethical-use)
+## Requirements
 
-</div>
+- Kali Linux or another supported Linux distribution
+- Python 3
+- Node.js and npm
+- Android SDK Platform Tools (ADB)
+- Android emulator
+- Frida tools
+- Compatible Frida Server
+- Authorized Android test application
 
----
+## Installation
 
-## 🔎 Overview
+Clone the repository:
 
-**Android Root & Runtime Audit** is a Frida-based JavaScript utility for collecting selected Android build, system, package-visibility, filesystem, and runtime indicators during an authorized security assessment.
+    git clone https://github.com/uday-g6/android-root-audit.git
+    cd android-root-audit
+    git switch feature/mobile-security-assessment
 
-The script is designed to provide a readable console report and a structured JSON summary that can be captured by a Frida host client. It is intended for security researchers, mobile application testers, and Android developers who need a lightweight starting point for device-state investigation.
+Install dependencies:
 
-> **Read-only by design:** this project observes selected indicators. It does not modify device state, root a device, conceal instrumentation, or bypass application protections.
+    npm install
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install frida-tools
 
-## ✨ Assessment coverage
+Verify installation:
 
-| Area | What is inspected |
+    python3 --version
+    node --version
+    npm --version
+    adb version
+    frida --version
+
+## Frida and Android Setup
+
+Configure the Android SDK:
+
+    export ANDROID_HOME="$HOME/Android/Sdk"
+    export ANDROID_SDK_ROOT="$ANDROID_HOME"
+    export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+
+Check the emulator:
+
+    adb devices
+
+Identify its architecture:
+
+    adb -s emulator-5554 shell getprop ro.product.cpu.abi
+
+Download the matching Frida Server from the official project:
+
+https://github.com/frida/frida
+
+Transfer the server to your authorized emulator:
+
+    adb -s emulator-5554 push ./frida-server /data/local/tmp/frida-server
+
+Start it where emulator root access is available:
+
+    adb -s emulator-5554 shell
+
+    su
+    chmod 755 /data/local/tmp/frida-server
+    /data/local/tmp/frida-server &
+
+Verify connectivity:
+
+    frida-ps -D emulator-5554
+
+Use compatible Frida host and server versions.
+
+## Prepare the Test Application
+
+Launch your authorized test application:
+
+    adb -s emulator-5554 shell monkey -p com.example.auditlab 1
+
+Verify its process:
+
+    adb -s emulator-5554 shell pidof com.example.auditlab
+
+Replace the example package name and emulator serial with your own test environment values.
+
+## Available Assessments
+
+| Module | Assessment |
 |---|---|
-| Build metadata | Fingerprint, build tags, build type, manufacturer, model, device and brand |
-| System properties | Selected debug, secure-build, verified-boot and bootloader-state properties |
-| Root-manager visibility | Visibility checks for a small set of known root-management package identifiers |
-| Filesystem indicators | Selected commonly referenced root-related paths |
-| Java runtime | Basic runtime information |
-| Instrumentation clues | A limited set of Frida-related thread-name indicators |
+| `root` | Root indicators |
+| `emulator` | Emulator indicators |
+| `ssl` | SSL/TLS security indicators |
+| `instrumentation` | Runtime instrumentation indicators |
+| `debugger` | Debugger and tracing indicators |
+| `integrity` | Application integrity information |
+| `platform` | Android platform and SELinux |
+| `application` | Application framework checks |
+| `authentication` | Biometric and Keystore availability |
+| `full` | All assessment modules |
 
-Coverage is intentionally limited. Results are clues for investigation, not a definitive root verdict.
+## Run the Toolkit
 
-## ⚙️ Getting started
+List available modules:
 
-### Prerequisites
+    python3 scripts/run_mobile_audit.py --list
 
-- Android device or emulator used for authorized testing
-- Frida installed on your workstation
-- A compatible Frida server or Frida Gadget setup on the test environment
-- Permission to instrument the target application
+Display command options:
 
-Install Frida tooling on your workstation if it is not already installed:
+    python3 scripts/run_mobile_audit.py --help
 
-```bash
-python -m pip install frida-tools
+### Individual Assessment Commands
+
+Replace `com.example.auditlab` with your authorized application's package name and `emulator-5554` with your emulator serial.
+
+Root assessment:
+
+    python3 scripts/run_mobile_audit.py --module root --package com.example.auditlab --device emulator-5554
+
+Emulator assessment:
+
+    python3 scripts/run_mobile_audit.py --module emulator --package com.example.auditlab --device emulator-5554
+
+SSL/TLS assessment:
+
+    python3 scripts/run_mobile_audit.py --module ssl --package com.example.auditlab --device emulator-5554
+
+Instrumentation assessment:
+
+    python3 scripts/run_mobile_audit.py --module instrumentation --package com.example.auditlab --device emulator-5554
+
+Debugger assessment:
+
+    python3 scripts/run_mobile_audit.py --module debugger --package com.example.auditlab --device emulator-5554
+
+Integrity assessment:
+
+    python3 scripts/run_mobile_audit.py --module integrity --package com.example.auditlab --device emulator-5554
+
+Platform assessment:
+
+    python3 scripts/run_mobile_audit.py --module platform --package com.example.auditlab --device emulator-5554
+
+Application assessment:
+
+    python3 scripts/run_mobile_audit.py --module application --package com.example.auditlab --device emulator-5554
+
+Authentication assessment:
+
+    python3 scripts/run_mobile_audit.py --module authentication --package com.example.auditlab --device emulator-5554
+
+### Complete Assessment
+
+Run all available modules:
+
+    python3 scripts/run_mobile_audit.py --module full --package com.example.auditlab --device emulator-5554
+
+Press `Ctrl+C` to stop an assessment.
+
+## Project Structure
+
+```text
+android-root-audit/
+├── docs/
+│   └── METHODOLOGY.md
+├── scripts/
+│   ├── core/runtime.js
+│   ├── root/root_assessment.js
+│   ├── emulator/emulator_assessment.js
+│   ├── ssl/ssl_assessment.js
+│   ├── instrumentation/instrumentation_assessment.js
+│   ├── debugger/debugger_assessment.js
+│   ├── integrity/integrity_assessment.js
+│   ├── platform/platform_assessment.js
+│   ├── application/application_assessment.js
+│   ├── authentication/authentication_assessment.js
+│   ├── reporting/console_report.js
+│   ├── android_root_audit.js
+│   ├── emulator_audit.js
+│   ├── physical_device_audit.js
+│   ├── full_audit.js
+│   ├── run_emulator_audit.py
+│   └── run_mobile_audit.py
+├── package.json
+├── package-lock.json
+├── .gitignore
+└── README.md
 ```
 
-Check the installation:
+## Authorization and Responsible Testing
 
-```bash
-frida --version
-```
+Use this toolkit only on Android applications and devices that you own or have explicit permission to assess. Obtain authorization before performing security testing. Do not use the toolkit to access, modify, or extract data without permission.
 
-### Clone the repository
+## Assessment Limitations
 
-```bash
-git clone https://github.com/uday-g6/android-root-audit.git
-cd android-root-audit
-```
+- Results are based on checks implemented in the available assessment modules.
+- A detected indicator does not automatically confirm an exploitable vulnerability.
+- Some checks depend on Android version, device configuration, application state, and Frida compatibility.
+- Emulator results may differ from results on physical devices.
+- Review findings manually and validate them before reporting security issues.
+- This toolkit does not guarantee complete vulnerability coverage or certify an application as secure.
 
-## 🚀 Usage
+## Output and Privacy
 
-Connect your authorized Android test device and confirm that Frida can see it:
+- Assessment findings are displayed in the terminal through Frida messaging.
+- The toolkit does not intentionally create assessment report files or automatically upload results to a cloud service.
+- Keep test artifacts outside the repository unless they are sanitized and intended for publication.
+- Never commit credentials, personal information, device identifiers, private application data, or sensitive logs.
 
-```bash
-frida-ls-devices
-```
+### Interpreting Assessment Results
 
-Spawn your own test application with the audit script:
-
-```bash
-frida -U -f com.example.testapp -l scripts/android_root_audit.js
-```
-
-Replace `com.example.testapp` with the package name of an application you own or are explicitly authorized to assess.
-
-For an already-running, authorized test process, use:
-
-```bash
-frida -U -n ExampleApp -l scripts/android_root_audit.js
-```
-
-## 📊 Understanding the results
-
-Each check reports one of three states:
-
-| Status | Interpretation |
-|---|---|
-| `FOUND` | The specific indicator was observed. Investigate and validate it. |
-| `NOT_FOUND` | The check ran, but the indicator was not observed. |
-| `UNKNOWN` | The check could not reliably determine a result. |
-
-**Important:** `NOT_FOUND` does not prove that a device is unrooted. Android package-visibility rules, SELinux, filesystem permissions, vendor customizations, and implementation differences can affect observations. In particular, package lookup failures may be reported as `UNKNOWN` because Android 11+ limits which installed packages an application can query.
-
-### JSON reporting
-
-The script prints a JSON summary and sends a Frida message using `send()`:
-
-```javascript
-{
-  type: "android-root-audit",
-  report: {
-    // Audit metadata, summary counts, and individual results
-  }
-}
-```
-
-A host-side Frida client can consume this event through its message callback.
-
-## 🧪 Suggested testing workflow
-
-1. Use a dedicated test device or emulator.
-2. Record the Android version, build number, device model, and Frida version.
-3. Run the audit only against an application within your authorization.
-4. Save the console output and JSON report with the test evidence.
-5. Correlate independent indicators before drawing conclusions.
-6. Document environmental limitations and any checks that returned `UNKNOWN`.
-
-## ⚠️ Limitations
-
-This is a **lightweight Java-layer audit**, not a complete forensic or root-detection solution.
-
-- It does not inspect every native library, kernel interface, mount namespace, or SELinux policy.
-- It does not validate hardware-backed attestation or Play Integrity verdicts.
-- Root implementations and vendor builds may use different indicators.
-- Package visibility and access-control restrictions can limit observations.
-- Frida thread names are weak indicators; their absence does not establish that Frida is absent.
-- A single positive or negative check must not be treated as conclusive evidence.
-
-For check-by-check notes and interpretation guidance, see [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
-
-## 🔐 Security & ethical use
-
-This project is intended for **authorized security testing, defensive research, and education**.
-
-- Test only devices and applications you own or have explicit permission to assess.
-- Follow the target program's scope and rules of engagement.
-- Do not use this project to interfere with third-party services or user data.
-- This tool does not provide root concealment, anti-detection, security-control bypass, or Play Integrity bypass functionality.
-
-## 🗺️ Roadmap
-
-Potential future improvements:
-
-- [ ] Add sample sanitized console and JSON output
-- [ ] Add automated validation tests for report formatting
-- [ ] Expand device and Android-version compatibility documentation
-- [ ] Add a host-side report export example
-- [ ] Document reproducible test environments
-
-Roadmap items are proposals and are not claims of existing functionality.
-
-## 🤝 Contributing
-
-Issues, documentation improvements, and focused pull requests are welcome. Please include:
-
-- Android version and device/emulator details
-- Frida version
-- Steps to reproduce
-- Sanitized output or logs
-- Expected and observed behavior
-
-Do not include personal data, authentication tokens, or sensitive application information in public issues.
-
-## 📄 License
-
-No license has been specified yet. Unless and until a license is added to this repository, all rights are reserved and reuse, redistribution, and modification are not granted by default.
-
----
-
-<div align="center">
-
-**Android Root & Runtime Audit**  
-Built for transparent, evidence-led Android security assessment.
-
-<sub>Version 1.1.0 · Frida · JavaScript</sub>
-
-</div>
+- Root indicators can produce false positives and false negatives.
+- Emulator detection is heuristic and may vary across Android environments.
+- Detecting SSL/TLS classes does not prove that certificate pinning is enabled or enforced.
+- Instrumentation indicators do not establish that an application is compromised.
+- Integrity checks require trusted reference data for meaningful signature verification.
+- Framework class availability does not replace AndroidManifest.xml analysis.
+- Biometric and Android Keystore class availability does not prove secure authentication or key handling.
+- Play Integrity and hardware-backed attestation require separate authorized validation.
+- Successful syntax checks do not prove runtime compatibility with every Android version or application.

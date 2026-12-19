@@ -1,3 +1,5 @@
+import Java from 'frida-java-bridge';
+
 'use strict';
 
 /*
@@ -28,7 +30,8 @@ Java.perform(function () {
         });
 
         const tag = status === 'FOUND' ? '[!]' :
-                    status === 'UNKNOWN' ? '[?]' : '[ ]';
+                    status === 'UNKNOWN' ? '[?]' :
+                    status === 'INFO' ? '[i]' : '[ ]';
 
         console.log(tag + ' ' + category + ' | ' + name + ' | ' + detail);
     }
@@ -41,10 +44,13 @@ Java.perform(function () {
                 return normalized === candidate.toLowerCase();
             });
 
+            const status = value === '' ? 'UNKNOWN' :
+                found ? 'FOUND' : 'NOT_FOUND';
+
             add(
                 'SYSTEM PROPERTY',
                 key,
-                found ? 'FOUND' : 'NOT_FOUND',
+                status,
                 value === '' ? '(empty or unavailable)' : 'value=' + value
             );
         } catch (error) {
@@ -55,13 +61,14 @@ Java.perform(function () {
     function finish() {
         const summary = {
             tool: 'Android Root & Runtime Audit',
-            version: '1.1.0',
+            version: '1.2.0',
             started_at: startedAt,
             completed_at: new Date().toISOString(),
             total_checks: results.length,
             found: results.filter(r => r.status === 'FOUND').length,
             not_found: results.filter(r => r.status === 'NOT_FOUND').length,
             unknown: results.filter(r => r.status === 'UNKNOWN').length,
+            info: results.filter(r => r.status === 'INFO').length,
             results: results
         };
 
@@ -70,9 +77,7 @@ Java.perform(function () {
         console.log('Found:      ' + summary.found);
         console.log('Not found:  ' + summary.not_found);
         console.log('Unknown:    ' + summary.unknown);
-        console.log('\n========== JSON REPORT ==========');
-        console.log(JSON.stringify(summary, null, 2));
-
+        console.log('Info:       ' + summary.info);
         // Available to a Frida host script through send()/on('message').
         send({
             type: 'android-root-audit',
@@ -81,7 +86,7 @@ Java.perform(function () {
     }
 
     console.log('\n========================================');
-    console.log(' ANDROID ROOT & RUNTIME AUDIT v1.1.0');
+    console.log(' ANDROID ROOT & RUNTIME AUDIT v1.2.0');
     console.log(' Read-only checks | Authorized testing');
     console.log('========================================\n');
 
@@ -100,14 +105,7 @@ Java.perform(function () {
         ].forEach(function (entry) {
             const key = entry[0];
             const value = String(entry[1]);
-            const suspicious = key === 'TAGS' && value.toLowerCase().includes('test-keys');
-
-            add(
-                'BUILD',
-                key,
-                suspicious ? 'FOUND' : 'NOT_FOUND',
-                value
-            );
+            add('BUILD', key, 'INFO', value);
         });
     } catch (error) {
         add('BUILD', 'Build properties', 'UNKNOWN', error);
@@ -198,7 +196,7 @@ Java.perform(function () {
         const System = Java.use('java.lang.System');
         ['java.vm.name', 'java.vm.version', 'java.version', 'os.arch'].forEach(function (key) {
             try {
-                add('RUNTIME', key, 'NOT_FOUND',
+                add('RUNTIME', key, 'INFO',
                     String(System.getProperty(key, 'unavailable')));
             } catch (error) {
                 add('RUNTIME', key, 'UNKNOWN', error);
@@ -208,30 +206,13 @@ Java.perform(function () {
         add('RUNTIME', 'Java runtime information', 'UNKNOWN', error);
     }
 
-    // 6. Frida-related process indicators.
-    // This is informational only; it is not a comprehensive Frida detector.
-    try {
-        const Thread = Java.use('java.lang.Thread');
-        const threads = Thread.getAllStackTraces().keySet().toArray();
-        const suspiciousNames = ['gum-js-loop', 'gmain', 'pool-frida'];
-
-        const matches = [];
-        threads.forEach(function (thread) {
-            const name = String(thread.getName());
-            if (suspiciousNames.indexOf(name.toLowerCase()) !== -1) {
-                matches.push(name);
-            }
-        });
-
-        add(
-            'INSTRUMENTATION',
-            'Known Frida thread names',
-            matches.length ? 'FOUND' : 'NOT_FOUND',
-            matches.length ? matches.join(', ') : 'No listed thread names observed.'
-        );
-    } catch (error) {
-        add('INSTRUMENTATION', 'Thread inspection', 'UNKNOWN', error);
-    }
+    // 6. Optional thread inspection is skipped for runtime compatibility.
+    add(
+        'INSTRUMENTATION',
+        'Thread inspection',
+        'INFO',
+        'Skipped in this audit run.'
+    );
 
     finish();
 });
