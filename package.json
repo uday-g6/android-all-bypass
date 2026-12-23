@@ -1,7 +1,18 @@
 {
-  "dependencies": {
-    "frida-java-bridge": "7.1.0"
+  "name": "android-all-bypass",
+  "version": "1.0.0",
+  "description": "Android mobile application security assessment toolkit using Frida",
+  "main": "01_root_bypass.js",
+  "scripts": {
+    "check": "for f in 0*.js 1*.js root-assessment/*.js; do node --check \"$f\" || exit 1; done",
+    "check:root": "node --check root-assessment/root_assessment_comprehensive.js"
   },
-  "name": "android-mobile-security-toolkit",
-  "version": "2.0.0"
+  "keywords": [
+    "android-security",
+    "mobile-vapt",
+    "frida",
+    "android-assessment",
+    "mobile-security"
+  ],
+  "license": "MIT"
 }

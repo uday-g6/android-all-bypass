@@ -1,74 +1,92 @@
-# Assessment Methodology
+# Android Security Assessment Methodology
 
-## 1. Purpose
+## 1. Scope
 
-Android Mobile Security Toolkit v2.0.0 performs modular runtime security assessments of authorized Android test applications.
+This project supports authorized Android application security testing
+using Frida.
 
-It collects security indicators through Frida and displays results in the local terminal.
+Testing should be restricted to approved applications, devices and
+test environments.
 
-## 2. Assessment Areas
+## 2. Assessment Process
 
-### Root indicators
-Checks selected filesystem paths and package indicators associated with rooted Android environments.
+1. Confirm written authorization and scope.
+2. Identify the application package and version.
+3. Record Android OS and device information.
+4. Perform static analysis of the APK.
+5. Perform dynamic assessment using Frida.
+6. Review runtime indicators.
+7. Validate findings manually.
+8. Document evidence and remediation recommendations.
+9. Retest after remediation.
 
-### Emulator indicators
-Reviews selected Android Build properties for common emulator characteristics.
+## 3. Assessment Areas
 
-### SSL/TLS indicators
-Checks for relevant Java SSL, TrustManager, HostnameVerifier, Conscrypt, and OkHttp classes.
+### Root and Emulator
+Review filesystem indicators, build properties and device information.
 
-Class availability alone does not demonstrate whether certificate pinning is active.
+### SSL and Network Security
+Identify TLS frameworks, certificate validation components and
+network security configuration.
 
-### Instrumentation indicators
-Reviews loaded module names for selected instrumentation-related strings.
+### Debugger and Instrumentation
+Observe debugger state and instrumentation-related runtime indicators.
 
-An indicator is not proof of unauthorized instrumentation.
+### Biometric and Authentication
+Discover authentication APIs and review secure authentication behavior.
 
-### Debugger indicators
-Checks Android debugger state and the TracerPid value exposed through process status.
+### Authorization
+Review role enforcement, object ownership, IDOR and BOLA risks.
 
-### Application integrity
-Collects application identity and version information. Trusted APK comparison and signature validation require a separate reference-validation process.
+### API Security
+Review authentication, authorization, input validation, rate limiting
+and sensitive information exposure.
 
-### Platform
-Collects selected Android version, SDK, build, and SELinux information.
+### App Integrity
+Identify integrity and attestation APIs and review server-side
+verification requirements.
 
-### Application framework
-Checks selected framework classes. Exported components, permissions, intent filters, and provider exposure require manifest analysis.
+### Android Components
+Review activities, services, receivers, providers, exported settings,
+intent validation and permissions.
 
-### Authentication
-Checks availability of selected biometric and Android Keystore APIs. API availability does not establish correct implementation or secure key usage.
+### Local Storage
+Review SharedPreferences, databases, files, encryption and Android
+Keystore usage.
 
-## 3. Execution
+### Native Security
+Identify native libraries and security-related exported symbols.
 
-The Python runner:
+## 4. Evidence Requirements
 
-1. Selects an Android emulator.
-2. Locates the requested running application process.
-3. Compiles the selected Frida JavaScript entry point.
-4. Attaches to the application process.
-5. Loads the assessment script.
-6. Displays Frida messages in the terminal.
-7. Unloads the script and detaches when stopped.
+For every confirmed finding, record:
 
-## 4. Data Handling
+- Finding title
+- Affected application version
+- Affected component
+- Test environment
+- Reproduction steps
+- Supporting evidence
+- Security impact
+- Risk rating
+- Remediation recommendation
+- Retest result
 
-Assessment messages are sent to the local Frida host process and displayed in the terminal.
+Do not include passwords, access tokens, personal data or other
+unnecessary secrets in reports.
 
-The toolkit does not intentionally persist assessment findings to report files or upload them to external services.
+## 5. Limitations
 
-Users must avoid sharing logs or terminal output containing sensitive application or device information.
+Runtime class discovery does not prove that a security control is
+implemented or vulnerable.
 
-## 5. Validation Boundaries
+An indicator not observed does not prove that a control is absent.
 
-Results are indicators, not definitive vulnerability findings.
+Validate observations through additional testing and application
+context.
 
-Runtime behavior depends on Android version, application implementation, process state, and Frida compatibility.
+## 6. Responsible Testing
 
-Static APK analysis, manifest review, network testing, cryptographic validation, and backend authorization testing may be required to reach a security conclusion.
-
-## 6. Authorization
-
-Run assessments only against applications and devices that you own or are explicitly authorized to test.
-
-Do not use this toolkit to defeat protections in third-party applications without authorization.
+Do not access accounts, resources or systems outside the authorized
+scope. Do not modify production data or weaken security controls
+without explicit approval.

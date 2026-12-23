@@ -1,13 +1,13 @@
-# Node dependencies
 node_modules/
-
-# Python generated files
-__pycache__/
-*.py[cod]
-
-# Local test artifacts - never commit
-reports/
-evidence/
-*.log
+npm-debug.log*
 .env
 .env.*
+*.log
+*.apk
+*.aab
+*.ipa
+*.dex
+*.class
+.DS_Store
+.vscode/
+.idea/
