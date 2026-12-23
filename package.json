@@ -1,6 +1,6 @@
 {
   "name": "android-all-bypass",
-  "version": "1.0.0",
+  "version": "0.1.0-alpha.1",
   "description": "Android mobile application security assessment toolkit using Frida",
   "main": "01_root_bypass.js",
   "scripts": {
