@@ -2,7 +2,7 @@
 
 Project: Android Frida Security Assessment Toolkit
 
-Current Version: 0.1.0-alpha.1
+Current Version: 0.1.0-alpha.2
 Development Stage: Alpha
 Project Level: Early-stage security assessment toolkit
 Maintenance: Active development

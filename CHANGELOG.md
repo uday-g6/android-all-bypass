@@ -29,3 +29,18 @@ Initial alpha release.
 - Runtime behavior on Android devices.
 - Detection accuracy.
 - Android and Frida version compatibility.
+
+## 0.1.0-alpha.2
+
+### Changed
+- Updated package version.
+- Added public project status documentation.
+
+### Validation
+- JavaScript syntax checks passed.
+- Git synchronization successful.
+
+### Pending
+- Android runtime testing.
+- Device compatibility validation.
+- Detection accuracy testing.
