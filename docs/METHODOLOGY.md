@@ -1,92 +1,152 @@
-# Android Security Assessment Methodology
+# Android Application Security Assessment Methodology
 
-## 1. Scope
+## 1. Purpose
 
-This project supports authorized Android application security testing
-using Frida.
+This document describes the methodology for using the Android All Bypass toolkit during authorized Android application security assessments.
 
-Testing should be restricted to approved applications, devices and
-test environments.
+The toolkit provides Frida-based runtime observation and discovery scripts. Findings require manual review and application-specific validation.
 
-## 2. Assessment Process
+## 2. Scope and Authorization
 
-1. Confirm written authorization and scope.
-2. Identify the application package and version.
-3. Record Android OS and device information.
-4. Perform static analysis of the APK.
-5. Perform dynamic assessment using Frida.
-6. Review runtime indicators.
-7. Validate findings manually.
-8. Document evidence and remediation recommendations.
-9. Retest after remediation.
+Before testing:
 
-## 3. Assessment Areas
+1. Obtain explicit authorization from the application or system owner.
+2. Define the application, versions, devices and environments in scope.
+3. Confirm permitted testing techniques.
+4. Identify prohibited actions and data-handling requirements.
+5. Use dedicated test accounts and non-production data where possible.
 
-### Root and Emulator
-Review filesystem indicators, build properties and device information.
+Testing must remain within the approved scope.
 
-### SSL and Network Security
-Identify TLS frameworks, certificate validation components and
-network security configuration.
+## 3. Assessment Workflow
 
-### Debugger and Instrumentation
-Observe debugger state and instrumentation-related runtime indicators.
+### Step 1 — Environment Preparation
 
-### Biometric and Authentication
-Discover authentication APIs and review secure authentication behavior.
+Record:
 
-### Authorization
-Review role enforcement, object ownership, IDOR and BOLA risks.
+- Host operating system
+- Android version and API level
+- Device or emulator model
+- Architecture and build type
+- ADB connection details
+- Frida client and server versions
+- Application package and version
 
-### API Security
-Review authentication, authorization, input validation, rate limiting
-and sensitive information exposure.
+Confirm that the target is the authorized test device.
 
-### App Integrity
-Identify integrity and attestation APIs and review server-side
-verification requirements.
+### Step 2 — Application Reconnaissance
 
-### Android Components
-Review activities, services, receivers, providers, exported settings,
-intent validation and permissions.
+Identify the application package, version and relevant components.
 
-### Local Storage
-Review SharedPreferences, databases, files, encryption and Android
-Keystore usage.
+Where permitted, perform static APK analysis to understand:
 
-### Native Security
-Identify native libraries and security-related exported symbols.
+- Manifest declarations
+- Application components
+- Permissions
+- Network security configuration
+- Relevant libraries and dependencies
+- Security-sensitive code paths
 
-## 4. Evidence Requirements
+### Step 3 — Runtime Assessment
 
-For every confirmed finding, record:
+Select the relevant module and execute it against the authorized application using Frida.
 
-- Finding title
-- Affected application version
-- Affected component
-- Test environment
-- Reproduction steps
-- Supporting evidence
-- Security impact
-- Risk rating
-- Remediation recommendation
-- Retest result
+Record the exact module, command, environment and output.
 
-Do not include passwords, access tokens, personal data or other
-unnecessary secrets in reports.
+Runtime observations should be treated as indicators rather than confirmed vulnerabilities.
 
-## 5. Limitations
+### Step 4 — Manual Validation
 
-Runtime class discovery does not prove that a security control is
-implemented or vulnerable.
+Validate each potentially relevant observation using application-specific test cases.
 
-An indicator not observed does not prove that a control is absent.
+Examples include:
 
-Validate observations through additional testing and application
-context.
+- Root and emulator checks
+- Certificate validation and hostname verification
+- Debugger and instrumentation handling
+- Biometric authentication enforcement
+- Authentication and session management
+- Authorization and object ownership
+- API access controls
+- Application integrity verification
+- Exported component access
+- Network configuration
+- Local data protection
+- Native security implementation
 
-## 6. Responsible Testing
+Do not infer a vulnerability solely from the presence or absence of a class, method, library or exported symbol.
 
-Do not access accounts, resources or systems outside the authorized
-scope. Do not modify production data or weaken security controls
-without explicit approval.
+### Step 5 — Evidence Collection
+
+For each confirmed finding, record:
+
+| Field | Description |
+|---|---|
+| Finding ID | Unique reference |
+| Title | Concise vulnerability name |
+| Application | Package and version |
+| Component | Affected feature or endpoint |
+| Environment | Device, OS and test configuration |
+| Preconditions | Required test conditions |
+| Reproduction | Repeatable test procedure |
+| Evidence | Relevant sanitized output or screenshots |
+| Impact | Demonstrable security consequence |
+| Severity | Justified risk rating |
+| Recommendation | Actionable remediation |
+| Retest | Verification after remediation |
+
+Do not collect or publish unnecessary passwords, tokens, personal information or production secrets.
+
+### Step 6 — Reporting and Retesting
+
+Separate confirmed vulnerabilities from informational observations and unverified indicators.
+
+Provide reproducible evidence and practical remediation guidance. Retest reported issues after remediation.
+
+## 4. Module Coverage
+
+| Assessment Area | Review Focus |
+|---|---|
+| Root | Root-related filesystem and build indicators |
+| Emulator | Emulator-related device properties |
+| SSL pinning | Certificate-pinning and trust components |
+| Debugger | Debugger state |
+| Anti-Frida | Instrumentation-related indicators |
+| Biometrics | Biometric APIs and enforcement |
+| Authentication | Credentials, sessions and authentication behavior |
+| Authorization | Roles, permissions, ownership and IDOR/BOLA |
+| API security | API authentication, authorization and input handling |
+| App integrity | Integrity and attestation mechanisms |
+| Android components | Activities, services, receivers and providers |
+| Network security | TLS, certificates and cleartext policy |
+| Local data | Preferences, databases, files and encryption |
+| Native security | Native libraries and exported symbols |
+
+## 5. Result Classification
+
+Use the following distinctions when documenting results:
+
+- **Observed:** An indicator or runtime behavior was detected.
+- **Not observed:** The current test did not detect the indicator.
+- **Unknown:** The test could not establish a reliable result.
+- **Partially validated:** Some expected behavior was verified, but coverage remains incomplete.
+- **Confirmed finding:** A security weakness was reproduced and its impact validated.
+
+A successful script execution is not equivalent to a confirmed security finding.
+
+## 6. Methodology Limitations
+
+- Runtime class discovery does not prove that an application uses a discovered API.
+- Framework classes may be present even when the application does not use the corresponding feature.
+- A missing class does not prove the absence of a security control.
+- Runtime visibility depends on application context, Android version and implementation.
+- Candidate matching may produce false positives or false negatives.
+- Results require manual verification and appropriate test coverage.
+
+## 7. Responsible Testing
+
+Perform testing only on systems for which authorization has been granted.
+
+Avoid destructive actions, unauthorized access, production data modification and unnecessary collection of sensitive information.
+
+Preserve test evidence securely and disclose confirmed vulnerabilities through the agreed reporting process.

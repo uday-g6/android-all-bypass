@@ -11,3 +11,13 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# Local testing backups - do not publish
+*_tested.js
+*_backup*.js
+
+# Temporary assessment output
+module*_output.txt
+
+# Local documentation backups
+/docs/backup/
