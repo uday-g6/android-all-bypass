@@ -74,7 +74,6 @@ Provides an additional comprehensive root-indicator assessment.
 ```text
 android-all-bypass/
 ├── 01_root_bypass.js
-├── 01_root_bypass_v2.js
 ├── 02_emulator_bypass.js
 ├── 03_ssl_pinning_bypass.js
 ├── 04_debugger_bypass.js
@@ -227,4 +226,4 @@ Do not access unauthorized accounts, data, services or systems. Do not perform d
 
 ## License
 
-This project is intended to be distributed under the MIT License. See the repository license file when available.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
